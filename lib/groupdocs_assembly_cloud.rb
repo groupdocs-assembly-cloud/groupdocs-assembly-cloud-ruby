@@ -1,9 +1,9 @@
 # ------------------------------------------------------------------------------------
-# <copyright company="Aspose" file="groupdocs_assembly_cloud.rb">
-#   Copyright (c) 2021 GroupDocs.Assembly for Cloud
+# <copyright company="Aspose Pty Ltd" file="groupdocs_assembly_cloud.rb">
+#   Copyright (c) Aspose Pty Ltd
 # </copyright>
 # <summary>
-#   Permission is hereby granted, free of charge, to any person obtaining a copy
+#  Permission is hereby granted, free of charge, to any person obtaining a copy
 #  of this software and associated documentation files (the "Software"), to deal
 #  in the Software without restriction, including without limitation the rights
 #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -24,45 +24,32 @@
 # ------------------------------------------------------------------------------------
 
 # Common files
+
+# Common files
 require_relative 'groupdocs_assembly_cloud/api_client'
-require_relative 'groupdocs_assembly_cloud/api_error'
+require_relative 'groupdocs_assembly_cloud/api_client_error'
 require_relative 'groupdocs_assembly_cloud/version'
 require_relative 'groupdocs_assembly_cloud/configuration'
 
 # Models
 require_relative 'groupdocs_assembly_cloud/models/assemble_options'
-require_relative 'groupdocs_assembly_cloud/models/assembly_response'
+require_relative 'groupdocs_assembly_cloud/models/disc_usage'
 require_relative 'groupdocs_assembly_cloud/models/error'
 require_relative 'groupdocs_assembly_cloud/models/error_details'
-require_relative 'groupdocs_assembly_cloud/models/file_response'
+require_relative 'groupdocs_assembly_cloud/models/file_version'
+require_relative 'groupdocs_assembly_cloud/models/file_versions'
 require_relative 'groupdocs_assembly_cloud/models/files_list'
 require_relative 'groupdocs_assembly_cloud/models/files_upload_result'
 require_relative 'groupdocs_assembly_cloud/models/format'
-require_relative 'groupdocs_assembly_cloud/models/format_collection'
-require_relative 'groupdocs_assembly_cloud/models/response_error'
+require_relative 'groupdocs_assembly_cloud/models/formats_result'
+require_relative 'groupdocs_assembly_cloud/models/object_exist'
+require_relative 'groupdocs_assembly_cloud/models/storage_exist'
 require_relative 'groupdocs_assembly_cloud/models/storage_file'
 require_relative 'groupdocs_assembly_cloud/models/template_file_info'
-require_relative 'groupdocs_assembly_cloud/models/assembly_api_error_response'
-require_relative 'groupdocs_assembly_cloud/models/file_formats_response'
 
 # APIs
-require_relative 'groupdocs_assembly_cloud/api/assembly_api'
-
-module GroupDocsAssemblyCloud
-  # Main module
-  class << self
-    # Configure sdk using block.
-    # GroupDocsAssemblyCloud.configure do |config|
-    #   config.username = "xxx"
-    #   config.password = "xxx"
-    # end
-    # If no block given, return the configuration singleton instance.
-    def configure
-      if block_given?
-        yield Configuration.default
-      else
-        Configuration.default
-      end
-    end
-  end
-end
+require_relative 'groupdocs_assembly_cloud/api/assemble_api'
+require_relative 'groupdocs_assembly_cloud/api/file_api'
+require_relative 'groupdocs_assembly_cloud/api/folder_api'
+require_relative 'groupdocs_assembly_cloud/api/info_api'
+require_relative 'groupdocs_assembly_cloud/api/storage_api'

@@ -1,14 +1,10 @@
-
-require 'date'
-
-module GroupDocsAssemblyCloud
  #
  # --------------------------------------------------------------------------------------------------------------------
- # <copyright company="GroupDocs" file="FormatCollection.rb">
- #   Copyright (c) 2019 GroupDocs.Assembly for Cloud
+ # <copyright company="Aspose Pty Ltd" file="object_exist.rb">
+ #   Copyright (c) Aspose Pty Ltd
  # </copyright>
  # <summary>
- #   Permission is hereby granted, free of charge, to any person obtaining a copy
+ #  Permission is hereby granted, free of charge, to any person obtaining a copy
  #  of this software and associated documentation files (the "Software"), to deal
  #  in the Software without restriction, including without limitation the rights
  #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -29,23 +25,31 @@ module GroupDocsAssemblyCloud
  # --------------------------------------------------------------------------------------------------------------------
  #
 
-  # Describes object which contains list of supported file formats.
-  class FormatCollection
-    # Gets or sets supported file formats.
-    attr_accessor :formats
+require 'date'
 
+module GroupDocsAssemblyCloud
+  # Object exists
+  class ObjectExist
+
+    # Indicates that the file or folder exists.
+    attr_accessor :exists
+
+    # True if it is a folder, false if it is a file.
+    attr_accessor :is_folder
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'formats' => :'Formats'
+        :'exists' => :'Exists',
+        :'is_folder' => :'IsFolder'
       }
     end
 
     # Attribute type mapping.
     def self.swagger_types
       {
-        :'formats' => :'Array<Format>'
+        :'exists' => :'BOOLEAN',
+        :'is_folder' => :'BOOLEAN'
       }
     end
 
@@ -57,10 +61,12 @@ module GroupDocsAssemblyCloud
       # convert string to symbol for hash key
       attributes = attributes.each_with_object({}) { |(k, v), h| h[k.to_sym] = v }
 
-      if attributes.key?(:'Formats')
-        if (value = attributes[:'Formats']).is_a?(Array)
-          self.formats = value
-        end
+      if attributes.key?(:'Exists')
+        self.exists = attributes[:'Exists']
+      end
+
+      if attributes.key?(:'IsFolder')
+        self.is_folder = attributes[:'IsFolder']
       end
 
     end
@@ -69,12 +75,22 @@ module GroupDocsAssemblyCloud
     # @return Array for valid properies with the reasons
     def list_invalid_properties
       invalid_properties = []
+      if @exists.nil?
+        invalid_properties.push("invalid value for 'exists', exists cannot be nil.")
+      end
+
+      if @is_folder.nil?
+        invalid_properties.push("invalid value for 'is_folder', is_folder cannot be nil.")
+      end
+
       return invalid_properties
     end
 
     # Check to see if the all the properties in the model are valid
     # @return true if the model is valid
     def valid?
+      return false if @exists.nil?
+      return false if @is_folder.nil?
       return true
     end
 
@@ -83,7 +99,8 @@ module GroupDocsAssemblyCloud
     def ==(other)
       return true if self.equal?(other)
       self.class == other.class &&
-          formats == other.formats
+          exists == other.exists &&
+          is_folder == other.is_folder
     end
 
     # @see the `==` method
@@ -95,7 +112,13 @@ module GroupDocsAssemblyCloud
     # Calculates hash code according to all attributes.
     # @return [Fixnum] Hash code
     def hash
-      [formats].hash
+      [exists, is_folder].hash
+    end
+
+    # Downcases first letter.
+    # @return downcased string
+    def uncap(str)
+      str[0, 1].downcase + str[1..-1]
     end
 
     # Builds the object from hash
@@ -104,14 +127,16 @@ module GroupDocsAssemblyCloud
     def build_from_hash(attributes)
       return nil unless attributes.is_a?(Hash)
       self.class.swagger_types.each_pair do |key, type|
+        pname = uncap(self.class.attribute_map[key]).intern
+        value = attributes[pname]
         if type =~ /\AArray<(.*)>/i
           # check to ensure the input is an array given that the the attribute
-          # is documented as an array but the input is not
-          if attributes[self.class.attribute_map[key]].is_a?(Array)
-            self.send("#{key}=", attributes[self.class.attribute_map[key]].map { |v| _deserialize($1, v) })
+          # is documented as an array but the input is not                    
+          if value.is_a?(Array)
+            self.send("#{key}=", value.map { |v| _deserialize($1, v) })
           end
-        elsif !attributes[self.class.attribute_map[key]].nil?
-          self.send("#{key}=", _deserialize(type, attributes[self.class.attribute_map[key]]))
+        elsif !value.nil?
+          self.send("#{key}=", _deserialize(type, value))
         end
         # or else data not found in attributes(hash), not an issue as the data can be optional
       end
@@ -126,9 +151,9 @@ module GroupDocsAssemblyCloud
     def _deserialize(type, value)
       case type.to_sym
       when :DateTime
-        Time.at(/\d/.match(value)[0].to_f).to_datetime
+        Date.parse value
       when :Date
-        Time.at(/\d/.match(value)[0].to_f).to_date
+        Date.parse value
       when :String
         value.to_s
       when :Integer

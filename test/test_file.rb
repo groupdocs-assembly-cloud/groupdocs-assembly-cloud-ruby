@@ -1,7 +1,7 @@
 #
 # --------------------------------------------------------------------------------------------------------------------
-# <copyright company="GroupDocs" file="base_test_context.rb">
-#   Copyright (c) 2019 GroupDocs.Assembly for Cloud
+# <copyright company="Aspose Pty Ltd" file="test_file.rb">
+#    Copyright (c) Aspose Pty Ltd
 # </copyright>
 # <summary>
 #   Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -24,45 +24,44 @@
 # </summary>
 # --------------------------------------------------------------------------------------------------------------------
 #
+
 module GroupDocsAssemblyCloud
-  require "minitest/autorun"
-  require "minitest/unit"
-  require_relative '../lib/groupdocs_assembly_cloud'
-  class BaseTestContext < Minitest::Test
-    include MiniTest::Assertions
-    def setup
-      file = File.read('Settings/servercreds.json')
-      if file.empty?
-        raise ArgumentError, 'Put your credentials into servercreds.json'
-      end
-      creds = JSON.parse(file)
-      GroupDocsAssemblyCloud.configure do |config|
-        config.api_key['api_key'] = creds['AppKey']
-        config.api_key['app_sid'] = creds['AppSid']
-        config.host = creds['BaseUrl']
-      end
-      @assembly_api = AssemblyApi.new
-    end
+    class TestFile
+        ROOT_FOLDER = "assembly-sdk-tests/"
 
-    def upload_file(file_path, remote_path)
-      request = UploadFileRequest.new File.new(file_path, 'rb'), remote_path
-      @assembly_api.upload_file request
-    end
+        attr_accessor :file_name;
+        attr_accessor :folder;
 
-    def local_test_folder
-      'TestData/'
-    end
+        def path
+            folder + file_name
+        end
 
-    def remote_test_folder
-      'Temp/SdkTests/ruby/'
-    end
+        def self.table_template
+            f = TestFile.new
+            f.file_name = "TableFeatures.odt"
+            f.folder = ROOT_FOLDER
+            f
+        end
 
-    def remote_test_out
-      'Temp/SdkTests/ruby/TestOut/'
-    end
+        def self.table_data
+            f = TestFile.new
+            f.file_name = "TableData.json"
+            f.folder = ROOT_FOLDER
+            f
+        end
 
-    def local_common_folder
-      'TestData/Common/'
+        def self.not_exist
+            f = TestFile.new
+            f.file_name = "not-exist.odt"
+            f.folder = ROOT_FOLDER
+            f
+        end
+
+        def self.test_files_list
+            [
+                self.table_template,
+                self.table_data
+            ]
+        end
     end
-  end
 end

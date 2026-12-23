@@ -1,12 +1,7 @@
 source 'https://rubygems.org'
 
-gem 'faraday', '~> 0.14.0'
-gem 'mimemagic', '~> 0.3.2'
+gemspec
 
-group :development do
-  gem 'rake'
-  gem 'ci_reporter_minitest'
-  gem 'rubocop', '~> 0.58.2'
-  gem 'rubocop-checkstyle_formatter'
-  gem 'minitest', '~> 5.11', '>= 5.11.3'
+group :development, :test do
+  gem 'rake', '~> 13.0'
 end

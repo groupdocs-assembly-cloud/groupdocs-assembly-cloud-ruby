@@ -1,9 +1,9 @@
 # -----------------------------------------------------------------------------------
-# <copyright company="Aspose" file="api_client.rb">
-#   Copyright (c) 2021 GroupDocs.Assembly for Cloud
+# <copyright company="Aspose Pty Ltd" file="api_client.rb">
+#   Copyright (c) Aspose Pty Ltd
 # </copyright>
 # <summary>
-#   Permission is hereby granted, free of charge, to any person obtaining a copy
+#  Permission is hereby granted, free of charge, to any person obtaining a copy
 #  of this software and associated documentation files (the "Software"), to deal
 #  in the Software without restriction, including without limitation the rights
 #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -27,11 +27,11 @@ require 'date'
 require 'json'
 require 'logger'
 require 'tempfile'
-require 'uri'
 require 'faraday'
-require 'mimemagic'
+require 'faraday/multipart'
+require 'addressable'
 require_relative 'version'
-require_relative 'api_error'
+require_relative 'api_client_error'
 
 module GroupDocsAssemblyCloud
   #
@@ -47,18 +47,14 @@ module GroupDocsAssemblyCloud
     attr_accessor :default_headers
 
     # Initializes the ApiClient
-    # @option config [Configuration] Configuration for initializing the object, default to Configuration.default
-    def initialize(config = Configuration.default)
+    # @option config [Configuration] Configuration for initializing the object
+    def initialize(config)
       @config = config
       @default_headers = {
-        'Content-Type' => "application/json",
+        'Content-Type' => config.api_version == '' ? "application/x-www-form-urlencoded" : "application/json",
         'x-groupdocs-client' => "ruby sdk",
         'x-groupdocs-version' => GroupDocsAssemblyCloud::VERSION.to_s
       }
-    end
-
-    def self.default
-      @@default ||= ApiClient.new
     end
 
     # Call an API with given options.
@@ -73,18 +69,8 @@ module GroupDocsAssemblyCloud
       end
 
       unless response.success?
-        if response.status == 0
-          # Errors from libcurl will be made visible here
-          raise ApiError.new(:code => 0,
-                            :message => response.reason_phrase)
-        else
-          raise ApiError.new(:code => response.status,
-                            :response_headers => response.headers,
-                            :response_body => response.body),
-               response.reason_phrase
-        end
+        raise ApiClientError.new(:code => response.status, :response_body => response.body)
       end
-
       
       data = deserialize(response, opts[:return_type]) if opts[:return_type]
       [data, response.status, response.headers]
@@ -108,7 +94,7 @@ module GroupDocsAssemblyCloud
       form_params = opts[:form_params] || {}
       body = opts[:body] if opts[:body] || nil?
 
-      update_params_for_auth! header_params, query_params, opts[:auth_names]
+      update_params_for_oauth! header_params, opts[:access_token]
 
       req_opts = {
         :method => http_method,
@@ -253,6 +239,8 @@ module GroupDocsAssemblyCloud
       prefix += '-' unless prefix.end_with?('-')
       encoding = response.body.encoding
       tempfile = Tempfile.open(prefix, @config.temp_folder_path, encoding: encoding)
+      # Write the body as is: in text mode Windows turns every "\n" into "\r\n" and corrupts binary downloads
+      tempfile.binmode
       @tempfile = tempfile
       tempfile.write(response.body)
       response.on_complete do |resp|
@@ -276,9 +264,18 @@ module GroupDocsAssemblyCloud
     def build_request_url(path)
       # Add leading and trailing slashes to path
       path = "/#{path}".gsub(/\/+/, '/')
-      url = URI.encode(@config.base_url + path)
-      url = url.gsub(/v[0-9.]+\//, '') if url.include? 'connect/token'
-      url
+      @config.api_base_url + @config.api_version + path
+    end
+
+    # Encodes a value of a path parameter, e.g. a path of a file in the storage: each segment is escaped
+    # (spaces, '#', '?', '&', '%' and non-ASCII characters), '/' separators are kept.
+    #
+    # @param [String] value Value of the path parameter
+    # @return [String] Encoded value
+    def encode_path_param(value)
+      value.to_s.split('/', -1).map do |segment|
+        Addressable::URI.encode_component(segment, Addressable::URI::CharacterClasses::UNRESERVED)
+      end.join('/')
     end
 
     # Builds the HTTP request body
@@ -289,21 +286,21 @@ module GroupDocsAssemblyCloud
     # @return [String] HTTP body data in the form of string
     def build_request_body(header_params, form_params, body)
       # http form
-      if header_params['Content-Type'] == 'application/x-www-form-urlencoded' ||
+      if body
+        data = body.is_a?(String) ? body : body.to_json      
+      elsif header_params['Content-Type'] == 'application/x-www-form-urlencoded' ||
           header_params['Content-Type'] == 'multipart/form-data'
         data = {}
         form_params.each do |key, value|
           case value
           when ::File
-            data[key] = Faraday::UploadIO.new(value.path, MimeMagic.by_magic(value).to_s, key)
+            data[key] = Faraday::UploadIO.new(value.path, "application/octet-stream", File.basename(value.path))
           when ::Array, nil
             data[key] = value
           else
             data[key] = value.to_s
           end
         end
-      elsif body
-        data = body.is_a?(String) ? body : body.to_json
       else
         data = nil
       end
@@ -313,18 +310,9 @@ module GroupDocsAssemblyCloud
     # Update hearder and query params based on authentication settings.
     #
     # @param [Hash] header_params Header parameters
-    # @param [Hash] query_params Query parameters
-    # @param [String] auth_names Authentication scheme name
-    def update_params_for_auth!(header_params, query_params, auth_names)
-      Array(auth_names).each do |auth_name|
-        auth_setting = @config.auth_settings[auth_name]
-        next unless auth_setting
-        case auth_setting[:in]
-        when 'header' then header_params[auth_setting[:key]] = auth_setting[:value]
-        when 'query'  then query_params[auth_setting[:key]] = auth_setting[:value]
-        else raise ArgumentError, 'Authentication token must be in `query` of `header`'
-        end
-      end
+    # @param [String] access_token OAuth access token
+    def update_params_for_oauth!(header_params, access_token)
+      header_params["Authorization"] = "Bearer #{access_token}"
     end
 
     # Sets user agent in HTTP header

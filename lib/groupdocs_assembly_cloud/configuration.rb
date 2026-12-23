@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------------
-# <copyright company="Aspose" file="configuration.rb">
-#  Copyright (c) 2021 GroupDocs.Assembly for Cloud
+# <copyright company="Aspose Pty Ltd" file="configuration.rb">
+#   Copyright (c) Aspose Pty Ltd
 # </copyright>
 # <summary>
 #  Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -23,70 +23,35 @@
 # </summary>
 # ------------------------------------------------------------------------------------
 
-require 'uri'
-
 module GroupDocsAssemblyCloud
   #
   # Class for storing API configuration info
   #
   class Configuration
     
-    # Defines v1 api version
-    V1_API_VERSION = '/v1.0'.freeze
-    
-    # Defines v2 api version
-    V2_API_VERSION = '/v2.0'.freeze
-    
-    # Defines v3 api version
-    V3_API_VERSION = '/v3.0'.freeze
-    
-    # Defines v1.1 api version
-    V1_1_API_VERSION = '/v1.1'.freeze
+    # Api base url, default is 'https://api.groupdocs.cloud'
+    #
+    # @return [String] Api base url
+    attr_accessor :api_base_url
 
-    # Defines url scheme
-    attr_accessor :scheme
-
-    # Defines url host
-    attr_accessor :host
-
-    # Defines url api version
+    # Api version, default is '/v1.0'
+    #
+    # @return [String] Api version
     attr_accessor :api_version
 
-    # Defines API keys used with API Key authentications.
+    # Application identifier (App SID)
     #
-    # @return [Hash] key: parameter name, value: parameter value (API key)
-    #
-    # @example parameter name is "api_key", API key is "xxx" (e.g. "api_key=xxx" in query string)
-    #   config.api_key['api_key'] = 'xxx'
-    attr_accessor :api_key
+    # @return [String] Application identifier (App SID)
+    attr_accessor :app_sid
 
-    # Defines API key prefixes used with API Key authentications.
+    # Application private key (App Key)
     #
-    # @return [Hash] key: parameter name, value: API key prefix
-    #
-    # @example parameter name is "Authorization", API key prefix is "Token" (e.g. "Authorization: Token xxx" in headers)
-    #   config.api_key_prefix['api_key'] = 'Token'
-    attr_accessor :api_key_prefix
-
-    # Defines the username used with HTTP basic authentication.
-    #
-    # @return [String]
-    attr_accessor :username
-
-    # Defines the password used with HTTP basic authentication.
-    #
-    # @return [String]
-    attr_accessor :password
-
-    # Defines the access token (Bearer) used with OAuth2.
-    attr_accessor :access_token
-	
-	# Defines the refresh token (Bearer) used with OAuth2.
-    attr_accessor :refresh_token
+    # @return [String] Application private key (App Key)
+    attr_accessor :app_key
 
     # Set this to enable/disable debugging. When enabled (set to true), HTTP request/response
     # details will be logged with `logger.debug` (see the `logger` attribute).
-    # Default to false.
+    # Default value is false.
     #
     # @return [true, false]
     attr_accessor :debugging
@@ -94,12 +59,12 @@ module GroupDocsAssemblyCloud
     # Defines the logger used for debugging.
     # Default to `Rails.logger` (when in Rails) or logging to STDOUT.
     #
-    # @return [#debug]
+    # @return [#logger]
     attr_accessor :logger
 
     # Defines the temporary folder to store downloaded files
     # (for API endpoints that have file response).
-    # Default to use `Tempfile`.
+    # System temporary folder is used by default.
     #
     # @return [String]
     attr_accessor :temp_folder_path
@@ -108,14 +73,17 @@ module GroupDocsAssemblyCloud
     # Default to true.
     # @return [true, false]
     attr_accessor :client_side_validation
-
 	
-    def initialize
-      @scheme = 'https'
-      @host = "api.groupdocs.cloud"
-      @api_version = V1_API_VERSION
-      @api_key = {}
-      @api_key_prefix = {}
+    # Initializes new instance of Configuration
+    #
+    # @param [app_sid] Application identifier (App SID)
+    # @param [app_key] Application private key (App Key)
+    # @return [Configuration] New instance of Configuration
+    def initialize(app_sid, app_key)
+      @api_base_url = "https://api.groupdocs.cloud"
+      @api_version = '/v1.0'
+      @app_sid = app_sid
+      @app_key = app_key
       @client_side_validation = true
       @debugging = false
       @logger = defined?(Rails) ? Rails.logger : Logger.new(STDOUT)
@@ -123,60 +91,5 @@ module GroupDocsAssemblyCloud
       yield(self) if block_given?
     end
 
-    # The default Configuration object.
-    def self.default
-      @@default ||= Configuration.new
-    end
-    
-    # yield self
-    def configure
-      yield(self) if block_given?
-    end
-
-    # sets the scheme
-    def scheme=(scheme)
-      # remove :// from scheme
-      @scheme = scheme.sub(/:\/\//, '')
-    end
-
-    # sets the host
-    def host=(host)
-      # remove http(s):// and anything after a slash
-      @host = host.sub(/https?:\/\//, '').split('/').first
-    end
-
-    # returns base url
-    def base_url
-      url = "#{scheme}://#{[host, @api_version].join('/').gsub(/\/+/, '/')}".sub(/\/+\z/, '')
-      URI.encode(url)
-    end
-
-    # Gets API key (with prefix if set).
-    # @param [String] param_name the parameter name of API key auth
-    def api_key_with_prefix(param_name)
-      if @api_key_prefix[param_name]
-        "#{@api_key_prefix[param_name]} #{@api_key[param_name]}"
-      else
-        @api_key[param_name]
-      end
-    end
-
-    # Gets Basic Auth token string
-    def basic_auth_token
-      'Basic ' + ["#{username}:#{password}"].pack('m').delete("\r\n")
-    end
-
-    # Returns Auth Settings hash for api client.
-    def auth_settings
-      {
-        'JWT' =>
-          {
-            type: 'oauth2',
-            in: 'header',
-            key: 'Authorization',
-            value: "Bearer #{access_token}"
-          },
-      }
-    end
   end
 end

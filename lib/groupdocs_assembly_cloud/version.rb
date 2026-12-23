@@ -1,10 +1,10 @@
  #
  # --------------------------------------------------------------------------------------------------------------------
- # <copyright company="Aspose" file="version.rb">
- #   Copyright (c) 2021 GroupDocs.Assembly for Cloud
+ # <copyright company="Aspose Pty Ltd" file="version.rb">
+ #   Copyright (c) Aspose Pty Ltd
  # </copyright>
  # <summary>
- #   Permission is hereby granted, free of charge, to any person obtaining a copy
+ #  Permission is hereby granted, free of charge, to any person obtaining a copy
  #  of this software and associated documentation files (the "Software"), to deal
  #  in the Software without restriction, including without limitation the rights
  #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -25,5 +25,5 @@
  # --------------------------------------------------------------------------------------------------------------------
  #
 module GroupDocsAssemblyCloud
-  VERSION = "21.1.0".freeze
+  VERSION = "26.12".freeze
 end

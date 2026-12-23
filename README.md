@@ -1,48 +1,113 @@
-This repository contains GroupDocs.Assembly Cloud SDK for Ruby source code. This SDK allows you to work with GroupDocs.Assembly Cloud REST APIs in your Ruby applications quickly and easily, with zero initial cost.
+# GroupDocs.Assembly Cloud Ruby SDK
 
-See [API Reference](https://apireference.groupdocs.cloud/assembly) for full API specification.
+This repository contains GroupDocs.Assembly Cloud SDK for Ruby source code. This SDK has been developed to help you get started with using our document assembly REST API: build reports and documents from Microsoft Office, OpenDocument, email and text templates using XML or JSON data, and save them as PDF, HTML, images and many other formats.
 
-# Key Features
-* API to Define Templates, Fetch Data Source, Insert Data in Template & Generate on the fly Reports.
+## Installation
 
-## How to use the SDK?
-The complete source code is available in this repository folder. You can either directly use it in your project via source code or get [RubyGem](https://rubygems.org/gems/groupdocs_assembly_cloud) (recommended).
+A gem of groupdocs_assembly_cloud is available at [rubygems.org](https://rubygems.org). You can install it with:
 
-### Prerequisites
-
-To use GroupDocs.Assembly for Cloud Ruby SDK you need to register an account with [GroupDocs Cloud](https://www.groupdocs.cloud/) and lookup/create App Key and SID at [Cloud Dashboard](https://dashboard.groupdocs.cloud/applications). There is free quota available. For more details, see [GroupDocs Cloud Pricing](https://purchase.groupdocs.cloud/pricing).
-
-### Installation
-To install this package do the following:
-update your Gemfile
-```ruby
-gem 'groupdocs_assembly_cloud', '~> 21.1'
-```
-or install directly
-```bash
+```shell
 gem install groupdocs_assembly_cloud
-```
+```    
 
-### Sample usage
+To add dependency to your app copy following into your Gemfile and run `bundle install`:
+
 ```ruby
-@config = Configuration.new
-@config.api_key['api_key'] = '' # Put your's api_key and app_sid
-@config.api_key['app_sid'] = ''
-@api_client = ApiClient.new @config
-@assembly_api = AssemblyApi.new @api_client
-template_file_info = TemplateFileInfo.new(:FilePath => remote_name)
-assemble_data = AssembleOptions.new(:TemplateFileInfo => template_file_info, :SaveFormat => "docx", :ReportData => File.open(DataFile, 'rb') { |f| f.read })
-request = AssembleDocumentRequest.new assemble_data
-result = @assembly_api.assemble_document request
-assert result.length > 0, 'Error occurred while getting image data'
+gem 'groupdocs_assembly_cloud', '~> 26.12'
 ```
-      
-[Tests](tests/) contain various examples of using the SDK.
-Please put your credentials into [Configuration](Settings/servercreds.json).
 
-## Dependencies
-- Ruby 2.3 or later
-- referenced packages (see [here](Gemfile) for more details)
+### Create an account
+Creating an account is very simple. Go to Dashboard to create a free account.
+We’re using Single Sign On across our websites, therefore, if you already have an account with our services, you can use it to also access the [Dashboard](https://dashboard.groupdocs.cloud).
+
+### Create an API client app
+Before you can make any requests to GroupDocs Cloud API you need to get a Client Id and a Client Secret. This will be used to invoke GroupDocs Cloud API. You can get it by creating a new [Application](https://dashboard.groupdocs.cloud/applications).
+
+## Assemble document
+
+The template and the data are sent in the request, nothing is read from or written to storage.
+
+```ruby
+# Load the gem
+require 'groupdocs_assembly_cloud'
+
+# Get your clientId and clientSecret at https://dashboard.groupdocs.cloud (free registration is required).
+client_id = "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+client_secret = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+
+# Create instance of the API class
+apiInstance = GroupDocsAssemblyCloud::AssembleApi.from_keys(client_id, client_secret)
+
+# Prepare request. The extension of the template file name tells the template format
+template = File.open("template.docx", "rb")
+report_data = File.read("data.json")
+request = GroupDocsAssemblyCloud::AssembleDocumentDirectRequest.new("pdf", template, report_data, "en-US")
+
+# Assemble
+result = apiInstance.assemble_document_direct(request)
+
+puts("Document assembled: " + (result.length).to_s)
+```
+
+## Assemble document using cloud storage
+
+```ruby
+# Load the gem
+require 'groupdocs_assembly_cloud'
+
+# Get your clientId and clientSecret at https://dashboard.groupdocs.cloud (free registration is required).
+client_id = "XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX"
+client_secret = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+
+# Create instances of the APIs
+fileApi = GroupDocsAssemblyCloud::FileApi.from_keys(client_id, client_secret)
+assembleApi = GroupDocsAssemblyCloud::AssembleApi.from_keys(client_id, client_secret)
+
+# Upload template to cloud storage
+file = File.open("template.docx", "rb")
+fileApi.upload_file(GroupDocsAssemblyCloud::UploadFileRequest.new("templates/template.docx", file))
+
+# Prepare assemble options
+options = GroupDocsAssemblyCloud::AssembleOptions.new
+options.template_file_info = GroupDocsAssemblyCloud::TemplateFileInfo.new
+options.template_file_info.file_path = "templates/template.docx"
+options.save_format = "pdf"
+options.report_data = File.read("data.json")
+options.output_path = "reports/report.pdf"
+
+# With output_path the document is saved to storage and the result describes the saved file in JSON.
+# Without output_path the result is the document itself.
+result = assembleApi.assemble_document(GroupDocsAssemblyCloud::AssembleDocumentRequest.new(options))
+
+puts("Document assembled: " + File.read(result.path))
+
+# Download result
+response = fileApi.download_file(GroupDocsAssemblyCloud::DownloadFileRequest.new("reports/report.pdf", nil))
+puts("Downloaded " + (response.length).to_s + " bytes")
+
+```
+
+## Upgrading from version 21.1 and earlier
+
+Version 26.12 has the same structure as the other GroupDocs Cloud SDKs for Ruby, which changes the public interface:
+
+| Before | Now |
+| --- | --- |
+| `AssemblyApi.new(api_client)` | `AssembleApi`, `InfoApi`, `FileApi`, `FolderApi` and `StorageApi`, created with `from_keys(app_sid, app_key)` or `from_config(config)` |
+| `config.api_key['app_sid']` and `config.api_key['api_key']` | `Configuration.new(app_sid, app_key)` |
+| `AssembleOptions.new(:TemplateFileInfo => ...)` | `AssembleOptions.new` and its attributes, e.g. `options.save_format = "pdf"` |
+| `FileFormatsResponse`, `FormatCollection` | `FormatsResult` |
+| Dependencies `faraday ~> 0.14` and `mimemagic ~> 0.3.2` | `faraday ~> 1.10`, `addressable`, `logger` (`mimemagic` was removed from RubyGems) |
+
+## Licensing
+GroupDocs.Assembly Cloud Ruby SDK licensed under [MIT License](LICENSE).
+
+## Resources
++ [**Website**](https://www.groupdocs.cloud)
++ [**Product Home**](https://products.groupdocs.cloud/assembly)
++ [**Documentation**](https://docs.groupdocs.cloud/assembly)
++ [**Free Support Forum**](https://forum.groupdocs.cloud/c/assembly)
++ [**Blog**](https://blog.groupdocs.cloud/categories/groupdocs.assembly-cloud-product-family/)
 
 ## Contact Us
-[Product Page](https://products.groupdocs.cloud/assembly/ruby) | [Documentation](https://docs.groupdocs.cloud/display/assemblycloud/Home) | [API Reference](https://apireference.groupdocs.cloud/assembly/) | [Code Samples](https://github.com/groupdocs-assembly-cloud/groupdocs-assembly-cloud-ruby) | [Blog](https://blog.groupdocs.cloud/category/assembly/) | [Free Support](https://forum.groupdocs.cloud/c/assembly) | [Free Trial](https://dashboard.groupdocs.cloud/applications)
+Your feedback is very important to us. Please feel free to contact us using our [Support Forums](https://forum.groupdocs.cloud/c/assembly).

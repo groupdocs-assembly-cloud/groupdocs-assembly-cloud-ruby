@@ -1,14 +1,10 @@
-
-require 'date'
-
-module GroupDocsAssemblyCloud
  #
  # --------------------------------------------------------------------------------------------------------------------
- # <copyright company="GroupDocs" file="AssembleOptions.rb">
- #   Copyright (c) 2019 GroupDocs.Assembly for Cloud
+ # <copyright company="Aspose Pty Ltd" file="assemble_options.rb">
+ #   Copyright (c) Aspose Pty Ltd
  # </copyright>
  # <summary>
- #   Permission is hereby granted, free of charge, to any person obtaining a copy
+ #  Permission is hereby granted, free of charge, to any person obtaining a copy
  #  of this software and associated documentation files (the "Software"), to deal
  #  in the Software without restriction, including without limitation the rights
  #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -28,9 +24,12 @@ module GroupDocsAssemblyCloud
  # </summary>
  # --------------------------------------------------------------------------------------------------------------------
  #
+require 'date'
 
+module GroupDocsAssemblyCloud
   # Assemble options data which is using for specifying assemble options, like template name, save format, report data and etc.
   class AssembleOptions
+
     # Gets or sets the template name which is located on storage.
     attr_accessor :template_file_info
 
@@ -43,6 +42,8 @@ module GroupDocsAssemblyCloud
     # Gets or sets result path of a built document.
     attr_accessor :output_path
 
+    # Gets or sets a name of the culture which is used to format numbers, dates and currency in the document, e.g. "en-US" or "de-DE". The server culture is used by default.
+    attr_accessor :culture
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
@@ -50,7 +51,8 @@ module GroupDocsAssemblyCloud
         :'template_file_info' => :'TemplateFileInfo',
         :'save_format' => :'SaveFormat',
         :'report_data' => :'ReportData',
-        :'output_path' => :'OutputPath'
+        :'output_path' => :'OutputPath',
+        :'culture' => :'Culture'
       }
     end
 
@@ -60,7 +62,8 @@ module GroupDocsAssemblyCloud
         :'template_file_info' => :'TemplateFileInfo',
         :'save_format' => :'String',
         :'report_data' => :'String',
-        :'output_path' => :'String'
+        :'output_path' => :'String',
+        :'culture' => :'String'
       }
     end
 
@@ -88,6 +91,10 @@ module GroupDocsAssemblyCloud
         self.output_path = attributes[:'OutputPath']
       end
 
+      if attributes.key?(:'Culture')
+        self.culture = attributes[:'Culture']
+      end
+
     end
 
     # Show invalid properties with the reasons. Usually used together with valid?
@@ -111,7 +118,8 @@ module GroupDocsAssemblyCloud
           template_file_info == other.template_file_info &&
           save_format == other.save_format &&
           report_data == other.report_data &&
-          output_path == other.output_path
+          output_path == other.output_path &&
+          culture == other.culture
     end
 
     # @see the `==` method
@@ -123,7 +131,13 @@ module GroupDocsAssemblyCloud
     # Calculates hash code according to all attributes.
     # @return [Fixnum] Hash code
     def hash
-      [template_file_info, save_format, report_data, output_path].hash
+      [template_file_info, save_format, report_data, output_path, culture].hash
+    end
+
+    # Downcases first letter.
+    # @return downcased string
+    def uncap(str)
+      str[0, 1].downcase + str[1..-1]
     end
 
     # Builds the object from hash
@@ -132,14 +146,16 @@ module GroupDocsAssemblyCloud
     def build_from_hash(attributes)
       return nil unless attributes.is_a?(Hash)
       self.class.swagger_types.each_pair do |key, type|
+        pname = uncap(self.class.attribute_map[key]).intern
+        value = attributes[pname]
         if type =~ /\AArray<(.*)>/i
           # check to ensure the input is an array given that the the attribute
-          # is documented as an array but the input is not
-          if attributes[self.class.attribute_map[key]].is_a?(Array)
-            self.send("#{key}=", attributes[self.class.attribute_map[key]].map { |v| _deserialize($1, v) })
+          # is documented as an array but the input is not                    
+          if value.is_a?(Array)
+            self.send("#{key}=", value.map { |v| _deserialize($1, v) })
           end
-        elsif !attributes[self.class.attribute_map[key]].nil?
-          self.send("#{key}=", _deserialize(type, attributes[self.class.attribute_map[key]]))
+        elsif !value.nil?
+          self.send("#{key}=", _deserialize(type, value))
         end
         # or else data not found in attributes(hash), not an issue as the data can be optional
       end
@@ -154,9 +170,9 @@ module GroupDocsAssemblyCloud
     def _deserialize(type, value)
       case type.to_sym
       when :DateTime
-        Time.at(/\d/.match(value)[0].to_f).to_datetime
+        Date.parse value
       when :Date
-        Time.at(/\d/.match(value)[0].to_f).to_date
+        Date.parse value
       when :String
         value.to_s
       when :Integer

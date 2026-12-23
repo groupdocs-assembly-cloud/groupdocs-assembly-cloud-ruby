@@ -1,14 +1,10 @@
-
-require 'date'
-
-module GroupDocsAssemblyCloud
  #
  # --------------------------------------------------------------------------------------------------------------------
- # <copyright company="GroupDocs" file="FileFormatsResponse.rb">
- #   Copyright (c) 2019 GroupDocs.Assembly for Cloud
+ # <copyright company="Aspose Pty Ltd" file="disc_usage.rb">
+ #   Copyright (c) Aspose Pty Ltd
  # </copyright>
  # <summary>
- #   Permission is hereby granted, free of charge, to any person obtaining a copy
+ #  Permission is hereby granted, free of charge, to any person obtaining a copy
  #  of this software and associated documentation files (the "Software"), to deal
  #  in the Software without restriction, including without limitation the rights
  #  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
@@ -29,38 +25,31 @@ module GroupDocsAssemblyCloud
  # --------------------------------------------------------------------------------------------------------------------
  #
 
-  # Response with file formats.
-  class FileFormatsResponse
-    # Gets or sets request Id.
-    attr_accessor :request_id
+require 'date'
 
-    # Gets or sets file formats.
-    attr_accessor :file_formats
+module GroupDocsAssemblyCloud
+  # Class for disc space information.
+  class DiscUsage
 
-    # Gets response status code.
-    attr_accessor :code
+    # Application used disc space.
+    attr_accessor :used_size
 
-    # Gets or sets response status.
-    attr_accessor :status
-
+    # Total disc space.
+    attr_accessor :total_size
 
     # Attribute mapping from ruby-style variable name to JSON key.
     def self.attribute_map
       {
-        :'request_id' => :'RequestId',
-        :'file_formats' => :'FileFormats',
-        :'code' => :'Code',
-        :'status' => :'Status'
+        :'used_size' => :'UsedSize',
+        :'total_size' => :'TotalSize'
       }
     end
 
     # Attribute type mapping.
     def self.swagger_types
       {
-        :'request_id' => :'String',
-        :'file_formats' => :'FormatCollection',
-        :'code' => :'Integer',
-        :'status' => :'String'
+        :'used_size' => :'Integer',
+        :'total_size' => :'Integer'
       }
     end
 
@@ -72,20 +61,12 @@ module GroupDocsAssemblyCloud
       # convert string to symbol for hash key
       attributes = attributes.each_with_object({}) { |(k, v), h| h[k.to_sym] = v }
 
-      if attributes.key?(:'RequestId')
-        self.request_id = attributes[:'RequestId']
+      if attributes.key?(:'UsedSize')
+        self.used_size = attributes[:'UsedSize']
       end
 
-      if attributes.key?(:'FileFormats')
-        self.file_formats = attributes[:'FileFormats']
-      end
-
-      if attributes.key?(:'Code')
-        self.code = attributes[:'Code']
-      end
-
-      if attributes.key?(:'Status')
-        self.status = attributes[:'Status']
+      if attributes.key?(:'TotalSize')
+        self.total_size = attributes[:'TotalSize']
       end
 
     end
@@ -94,12 +75,22 @@ module GroupDocsAssemblyCloud
     # @return Array for valid properies with the reasons
     def list_invalid_properties
       invalid_properties = []
+      if @used_size.nil?
+        invalid_properties.push("invalid value for 'used_size', used_size cannot be nil.")
+      end
+
+      if @total_size.nil?
+        invalid_properties.push("invalid value for 'total_size', total_size cannot be nil.")
+      end
+
       return invalid_properties
     end
 
     # Check to see if the all the properties in the model are valid
     # @return true if the model is valid
     def valid?
+      return false if @used_size.nil?
+      return false if @total_size.nil?
       return true
     end
 
@@ -108,10 +99,8 @@ module GroupDocsAssemblyCloud
     def ==(other)
       return true if self.equal?(other)
       self.class == other.class &&
-          request_id == other.request_id &&
-          file_formats == other.file_formats &&
-          code == other.code &&
-          status == other.status
+          used_size == other.used_size &&
+          total_size == other.total_size
     end
 
     # @see the `==` method
@@ -123,7 +112,13 @@ module GroupDocsAssemblyCloud
     # Calculates hash code according to all attributes.
     # @return [Fixnum] Hash code
     def hash
-      [request_id, file_formats, code, status].hash
+      [used_size, total_size].hash
+    end
+
+    # Downcases first letter.
+    # @return downcased string
+    def uncap(str)
+      str[0, 1].downcase + str[1..-1]
     end
 
     # Builds the object from hash
@@ -132,14 +127,16 @@ module GroupDocsAssemblyCloud
     def build_from_hash(attributes)
       return nil unless attributes.is_a?(Hash)
       self.class.swagger_types.each_pair do |key, type|
+        pname = uncap(self.class.attribute_map[key]).intern
+        value = attributes[pname]
         if type =~ /\AArray<(.*)>/i
           # check to ensure the input is an array given that the the attribute
-          # is documented as an array but the input is not
-          if attributes[self.class.attribute_map[key]].is_a?(Array)
-            self.send("#{key}=", attributes[self.class.attribute_map[key]].map { |v| _deserialize($1, v) })
+          # is documented as an array but the input is not                    
+          if value.is_a?(Array)
+            self.send("#{key}=", value.map { |v| _deserialize($1, v) })
           end
-        elsif !attributes[self.class.attribute_map[key]].nil?
-          self.send("#{key}=", _deserialize(type, attributes[self.class.attribute_map[key]]))
+        elsif !value.nil?
+          self.send("#{key}=", _deserialize(type, value))
         end
         # or else data not found in attributes(hash), not an issue as the data can be optional
       end
@@ -154,9 +151,9 @@ module GroupDocsAssemblyCloud
     def _deserialize(type, value)
       case type.to_sym
       when :DateTime
-        Time.at(/\d/.match(value)[0].to_f).to_datetime
+        Date.parse value
       when :Date
-        Time.at(/\d/.match(value)[0].to_f).to_date
+        Date.parse value
       when :String
         value.to_s
       when :Integer
